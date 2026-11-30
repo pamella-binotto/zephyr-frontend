@@ -1,27 +1,34 @@
 @import "tailwindcss";
 
-@keyframes rain-fall {
-  0% {
-    transform: translateY(-10vh) rotate(12deg);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.85;
-  }
-  100% {
-    transform: translateY(105vh) translateX(-40px) rotate(12deg);
-    opacity: 0.45;
-  }
+.raindrop {
+    position: absolute;
+    top: -40px;
+    background: linear-gradient(to bottom, transparent, rgba(174, 194, 224, 0.9));
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
 }
 
-.raindrop {
-  position: absolute;
-  top: -30px;
-  width: 2px;
-  height: 28px;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.9));
-  border-radius: 9999px;
-  animation: rain-fall linear infinite;
+@keyframes fall {
+    to {
+        transform: translateY(110vh) translateX(var(--wind, 0px));
+    }
+}
+
+
+.lightning {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.85);
+    opacity: 0;
+    animation: flash 7s infinite;
+}
+
+@keyframes flash {
+    0%, 88%, 92%, 100% { opacity: 0; }
+    89%  { opacity: 0.5; }
+    90%  { opacity: 0.05; }
+    91%  { opacity: 0.35; }
 }
 
 
