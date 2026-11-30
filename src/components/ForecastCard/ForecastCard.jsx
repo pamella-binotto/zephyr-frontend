@@ -6,7 +6,7 @@ function ForecastCard({ forecast }) {
     return (
         <div className="max-w-6xl mx-auto mt-8 px-4">
 
-    <h2 className="text-2xl font-bold mb-6 text-black">
+    <h2 className="text-2xl font-bold mb-6 text-white drop-shadow-sm">
         Next 5 days
     </h2>
 

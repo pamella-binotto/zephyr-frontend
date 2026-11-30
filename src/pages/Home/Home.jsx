@@ -19,6 +19,7 @@ function Home() {
     const [recommendation, setRecommendation] = useState("");
     const currentIcon = weather?.icon || hourlyForecast?.[0]?.icon;
     const bgGradient = getBackground(currentIcon);
+    
 
     useEffect(() => {
 
