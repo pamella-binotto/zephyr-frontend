@@ -4,9 +4,10 @@ import WeatherCard from "../../components/WeatherCard/WeatherCard";
 import RecommendationCard from "../../components/RecommendationCard/RecommendationCard";
 import ForecastCard from "../../components/ForecastCard/ForecastCard";
 import { getBackground } from "../../utils/backgroundTheme";
-
 import { useEffect, useState } from "react";
 import { getCurrentWeather, getForecast, getHourlyForecast, getAiRecommendation } from "../../services/weatherService";
+import WeatherEffects from "../../components/WeatherEffects/WeatherEffects";
+
 
 
 function Home() {
@@ -43,6 +44,7 @@ function Home() {
 
     return (
         <div className={`min-h-screen bg-gradient-to-b ${bgGradient} transition-all duration-700 pb-10`}>
+           
             <Header />
             <SearchBar city={city} setCity={setCity} />
             {weather && (
@@ -51,8 +53,10 @@ function Home() {
                     hourlyForecast={hourlyForecast}
                 />
             )}
+            <WeatherEffects icon={currentIcon}/>
             <RecommendationCard recommendation={recommendation} />
             {forecast && <ForecastCard forecast={forecast} />}
+        
         </div>
     );
 }
