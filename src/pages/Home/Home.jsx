@@ -3,6 +3,7 @@ import SearchBar from "../../components/SearchBar/SearchBar";
 import WeatherCard from "../../components/WeatherCard/WeatherCard";
 import RecommendationCard from "../../components/RecommendationCard/RecommendationCard";
 import ForecastCard from "../../components/ForecastCard/ForecastCard";
+import { getBackground } from "../../utils/backgroundTheme";
 
 import { useEffect, useState } from "react";
 import { getCurrentWeather, getForecast, getHourlyForecast, getAiRecommendation } from "../../services/weatherService";
@@ -15,6 +16,8 @@ function Home() {
     const [city, setCity] = useState("Florianópolis");
     const [hourlyForecast, setHourlyForecast] = useState([]);
     const [recommendation, setRecommendation] = useState("");
+    const currentIcon = weather?.icon || hourlyForecast?.[0]?.icon;
+    const bgGradient = getBackground(currentIcon);
 
     useEffect(() => {
 
@@ -39,7 +42,7 @@ function Home() {
 
 
     return (
-        <>
+        <div className={`min-h-screen bg-gradient-to-b ${bgGradient} transition-all duration-700 pb-10`}>
             <Header />
             <SearchBar city={city} setCity={setCity} />
             {weather && (
@@ -50,7 +53,7 @@ function Home() {
             )}
             <RecommendationCard recommendation={recommendation} />
             {forecast && <ForecastCard forecast={forecast} />}
-        </>
+        </div>
     );
 }
 
