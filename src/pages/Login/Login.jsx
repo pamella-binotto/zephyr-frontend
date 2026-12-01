@@ -1,13 +1,32 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { login } from "../../services/authService";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(e) {
+  const navigate = useNavigate();
+
+  async function handleSubmit(e) {
     e.preventDefault();
-    console.log("Dados digitados:", { email, password });
+    setError("");
+    setLoading(true);
+
+    try {
+      const data = await login(email, password);
+      const token = data.token || data;
+
+      localStorage.setItem("token", token);
+      navigate("/");
+    } catch (err) {
+      setError("E-mail ou senha inválidos.");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -17,6 +36,12 @@ function Login() {
         <p className="text-sm text-slate-300 text-center mb-6">
           Acesse sua conta para gerenciar suas cidades favoritas
         </p>
+
+        {error && (
+          <div className="mb-4 p-3 rounded-xl bg-red-500/20 border border-red-400/30 text-red-200 text-sm text-center">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -45,9 +70,10 @@ function Login() {
 
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 font-semibold transition cursor-pointer"
+            disabled={loading}
+            className="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 disabled:opacity-50 font-semibold transition cursor-pointer"
           >
-            Entrar
+            {loading ? "Entrando..." : "Entrar"}
           </button>
         </form>
 
