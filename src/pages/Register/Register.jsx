@@ -1,14 +1,30 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { register } from "../../services/authService";
 
 function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(e) {
+  const navigate = useNavigate();
+
+  async function handleSubmit(e) {
     e.preventDefault();
-    console.log("Dados de cadastro:", { name, email, password });
+    setError("");
+    setLoading(true);
+
+    try {
+      await register(name, email, password);
+      navigate("/login");
+    } catch (err) {
+      setError("Não foi possível concluir o cadastro. Verifique os dados.");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -18,6 +34,12 @@ function Register() {
         <p className="text-sm text-slate-300 text-center mb-6">
           Cadastre-se para salvar suas cidades favoritas
         </p>
+
+        {error && (
+          <div className="mb-4 p-3 rounded-xl bg-red-500/20 border border-red-400/30 text-red-200 text-sm text-center">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -58,9 +80,10 @@ function Register() {
 
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 font-semibold transition cursor-pointer"
+            disabled={loading}
+            className="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 disabled:opacity-50 font-semibold transition cursor-pointer"
           >
-            Cadastrar
+            {loading ? "Cadastrando..." : "Cadastrar"}
           </button>
         </form>
 
