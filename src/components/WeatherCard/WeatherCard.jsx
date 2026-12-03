@@ -1,11 +1,47 @@
+import { useState, useEffect } from "react";
 import { formatHour } from "../../utils/formatHour";
 import { getWeatherIcon } from "../../utils/weatherIcon";
+import { addFavoriteCity } from "../../services/favoriteService";
+
 
 
 function WeatherCard({ weather, hourlyForecast }) {
 
+    const [isFavorite, setIsFavorite] = useState(false);
+    const [loadingFavorite, setLoadingFavorite] = useState(false);
+    const [feedback, setFeedback] = useState("");
+
     const nextHour = hourlyForecast?.[0];
     const nextFewHours = hourlyForecast?.slice(0, 5) || [];
+
+    useEffect(() => {
+        setIsFavorite(false);
+        setFeedback("");
+    }, [weather.city]);
+
+    async function handleFavorite() {
+        if (isFavorite || loadingFavorite) return;
+
+        setLoadingFavorite(true);
+        
+
+        try {
+            await addFavoriteCity(weather.city);
+            setIsFavorite(true);
+        } catch (error) {
+            const status = error.response?.status;
+            const apiMessage = error.response?.data?.message;
+
+            if (status === 401 || status === 403) {
+                setFeedback("Faça login para favoritar cidades.");
+            } else {
+                setFeedback(apiMessage || "Não foi possivel favoritar cidade.");
+            }
+        } finally {
+            setLoadingFavorite(false);
+        }
+    }
+
 
     return (
 
@@ -17,7 +53,25 @@ function WeatherCard({ weather, hourlyForecast }) {
                 <h2 className="text-2xl mt-2 font-semibold">
                     📍 {weather.city}
                 </h2>
+
+                <button
+                    onClick={handleFavorite}
+                    disabled={loadingFavorite}
+                    title={isFavorite ? "Cidade favoritada" : "Favoritar cidade"}
+                    className="mt-2 text-2xl cursor-pointer transition-transform hover:scale-110 disabled:opacity-50"
+                >
+                    {isFavorite ? "⭐" : "☆"}
+                </button>
+
             </div>
+
+            {feedback && (
+                <p className="text-center text-sm text-amber-200 bg-red-500/20 border border-red-300/30 rounded-xl py-1.5 px-3 mb-4">
+                    {feedback}
+                </p>
+            )}
+
+
 
             <h1 className="text-6xl font-bold text-center tracking-tight">
                 {weather.temperature.toFixed(1)}°C
