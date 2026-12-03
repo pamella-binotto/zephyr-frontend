@@ -1,8 +1,8 @@
 import api from "./api";
 
-export async function addFavoriteCity(cityName) {
+export async function addFavoriteCity(city) {
     const response = await api.post("/city/favorite", {
-        cityName,
+        city,
     });
 
     return response.data;
@@ -16,4 +16,3 @@ export async function getFavoriteCities() {
 export async function removeFavoriteCity(id) {
     await api.delete(`/city/favorite/${id}`);
 }
-
