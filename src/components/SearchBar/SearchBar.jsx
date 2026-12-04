@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { getCityByCoordinates } from "../../services/weatherService";
 
 function SearchBar({ city, setCity }) {
     const [search, setSearch] = useState(city);
+    const [isLoggedIn, setLoggedIn] = useState(Boolean(localStorage.getItem("token")));
+    const navigate = useNavigate
 
     function handleSearch() {
         setCity(search);
@@ -17,6 +19,12 @@ function SearchBar({ city, setCity }) {
         if (e.key === "Enter") {
             handleSearch();
         }
+    }
+
+    function handleLogout() {
+        localStorage.removeItem("token");
+        setLoggedIn(false);
+        navigate("/login");
     }
 
     async function loadCurrentLocation() {
@@ -55,10 +63,24 @@ function SearchBar({ city, setCity }) {
                     />
                 </div>
 
-                <button className="text-xl px-2 cursor-pointer" onClick={loadCurrentLocation}> 📍 </button>
-                <Link to="/login" className="text-xl px-2 cursor-pointer" title="Entrar">
-                    👤
-                </Link>
+                <button className="text-xl px-2 cursor-pointer" onClick={loadCurrentLocation} title="Minha localização">
+                    📍
+                </button>
+
+                {isLoggedIn ? (
+                    <>
+                        <Link to="/favorites" className="text-xl px-2 cursor-pointer" title="Minhas cidades favoritas">
+                            ⭐
+                        </Link>
+                        <button onClick={handleLogout} className="text-xl px-2 cursor-pointer" title="Sair">
+                            🚪
+                        </button>
+                    </>
+                ) : (
+                    <Link to="/login" className="text-xl px-2 cursor-pointer" title="Entrar">
+                        👤
+                    </Link>
+                )}
             </div>
         </div>
     );
